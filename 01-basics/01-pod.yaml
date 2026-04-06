@@ -1,0 +1,18 @@
+# Pod = cea mai mica unitate in Kubernetes
+# E ca un docker run, dar managed de K8s
+# In practica NU creezi pod-uri direct (folosesti Deployments)
+# Dar e important sa intelegi ce e un Pod
+
+apiVersion: v1          # versiunea API K8s
+kind: Pod               # tipul resursei
+metadata:
+  name: nginx-pod       # numele unic al pod-ului
+  labels:               # etichete - folosite pt selectie
+    app: nginx
+    env: learn
+spec:
+  containers:           # lista de containere din pod
+    - name: nginx       # numele containerului
+      image: nginx:alpine   # imaginea Docker
+      ports:
+        - containerPort: 80  # portul expus de container

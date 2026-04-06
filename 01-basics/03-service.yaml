@@ -1,0 +1,18 @@
+# Service = IP stabil + load balancer intern pentru pod-uri
+# Tipuri:
+#   ClusterIP  - vizibil doar IN cluster (default)
+#   NodePort   - expune un port pe fiecare nod (30000-32767)
+#   LoadBalancer - cere un LB extern (cloud sau k3d)
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  type: ClusterIP          # doar intern, pentru acum
+  selector:
+    app: nginx             # trimite trafic la pod-urile cu label app=nginx
+  ports:
+    - port: 80             # portul serviciului (intern)
+      targetPort: 80       # portul containerului
+      protocol: TCP

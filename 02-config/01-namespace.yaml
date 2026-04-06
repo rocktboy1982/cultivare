@@ -1,0 +1,10 @@
+# Namespace = folder virtual in K8s
+# Izoleaza resurse: dev/staging/prod pot coexista in acelasi cluster
+# Resurse cu acelasi nume pot exista in namespace-uri diferite
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gradina        # namespace-ul nostru pentru proiect
+  labels:
+    project: gradina-site

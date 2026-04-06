@@ -1,0 +1,70 @@
+# Deployment care consuma ConfigMap (env + fisier) si Secret (env)
+# Demonstreaza cum se leaga totul in practica
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gradina-web
+  namespace: gradina
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gradina-web
+  template:
+    metadata:
+      labels:
+        app: gradina-web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+
+          # ENV VARS din ConfigMap
+          env:
+            - name: APP_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: APP_NAME
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: APP_ENV
+
+          # ENV VARS din Secret
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_PASSWORD
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: API_KEY
+
+          # MOUNT ConfigMap ca fisier
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: nginx.conf     # doar fisierul nginx.conf din ConfigMap
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: app-config
+            items:
+              - key: nginx.conf       # cheia din ConfigMap
+                path: nginx.conf      # numele fisierului montat

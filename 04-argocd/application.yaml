@@ -1,0 +1,30 @@
+# ArgoCD Application - defineste CE sa deploy si DE UNDE
+# In productie: source e un repo Git (GitHub, GitLab etc)
+# Aici: folosim un repo public de demo pentru a arata flow-ul
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: guestbook          # demo app ArgoCD
+  namespace: argocd
+spec:
+  project: default
+
+  # SURSA = repo Git + path in repo
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps.git
+    targetRevision: HEAD
+    path: helm-guestbook    # folder cu Helm chart in repo
+
+  # DESTINATIA = cluster + namespace
+  destination:
+    server: https://kubernetes.default.svc   # cluster-ul local
+    namespace: demo
+
+  # SYNC POLICY
+  syncPolicy:
+    automated:              # sync automat (fara asta: manual sync)
+      prune: true           # sterge resurse care nu mai sunt in Git
+      selfHeal: true        # reface resurse modificate manual
+    syncOptions:
+      - CreateNamespace=true  # creaza namespace-ul daca nu exista

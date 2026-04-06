@@ -1,0 +1,34 @@
+# Deployment = controller care gestioneaza Pod-uri
+# - mentine N replici running tot timpul
+# - rolling updates (zero downtime)
+# - rollback daca merge prost
+# - self-healing (pod mort = pod nou automat)
+
+apiVersion: apps/v1       # grupul API pentru Deployments
+kind: Deployment
+metadata:
+  name: nginx-deploy
+  labels:
+    app: nginx
+spec:
+  replicas: 3             # vrem 3 copii identice ale pod-ului
+  selector:               # cum gaseste Deployment pod-urile SALE
+    matchLabels:
+      app: nginx          # "gestioneaza pod-urile cu label app=nginx"
+  template:               # template-ul de Pod (ce se creeaza)
+    metadata:
+      labels:
+        app: nginx        # TREBUIE sa match cu selector.matchLabels
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          resources:       # BEST PRACTICE: pune limits mereu
+            requests:      # minimul garantat
+              cpu: 50m     # 50 milicores = 5% dintr-un core
+              memory: 64Mi
+            limits:        # maximul permis
+              cpu: 100m
+              memory: 128Mi

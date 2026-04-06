@@ -1,0 +1,23 @@
+# Ingress = reverse proxy (ca nginx/traefik in fata serviciilor)
+# k3d vine cu Traefik pre-instalat ca Ingress Controller
+# Ruteaza trafic HTTP extern spre servicii pe baza de host/path
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress
+  annotations:
+    # k3d foloseste Traefik implicit
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  rules:
+    - host: nginx.localhost    # accesezi http://nginx.localhost:8080
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx-service   # trimite la serviciul nostru
+                port:
+                  number: 80

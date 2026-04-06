@@ -1,0 +1,32 @@
+# ConfigMap = date de configurare (non-secrete)
+# Decupleaza config de container - schimbi config fara rebuild imagine
+# Se monteaza ca: env vars, fisiere, sau argumente command line
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: gradina
+data:
+  # Key-value simplu (devin env vars)
+  APP_NAME: "Gradina Inteligenta"
+  APP_ENV: "development"
+  DB_HOST: "postgres-service"
+  DB_PORT: "5432"
+
+  # Fisier intreg (se monteaza ca volum)
+  nginx.conf: |
+    server {
+        listen 80;
+        server_name gradina.localhost;
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+
+        location /api {
+            return 200 '{"status":"api not deployed yet"}';
+            add_header Content-Type application/json;
+        }
+    }
